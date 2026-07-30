@@ -1,0 +1,124 @@
+{
+  "pages": [
+    {
+      "path": "pages/index/index",
+      "style": {
+        "navigationBarTitleText": "识字学堂"
+      }
+    },
+    {
+      "path": "pages/assess/assess",
+      "style": {
+        "navigationBarTitleText": "认识多少字"
+      }
+    },
+    {
+      "path": "pages/scene/scene",
+      "style": {
+        "navigationBarTitleText": "场景学习"
+      }
+    },
+    {
+      "path": "pages/learn/learn",
+      "style": {
+        "navigationBarTitleText": "学字",
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/review/review",
+      "style": {
+        "navigationBarTitleText": "今日复习"
+      }
+    },
+    {
+      "path": "pages/profile/profile",
+      "style": {
+        "navigationBarTitleText": "我的"
+      }
+    },
+    {
+      "path": "pages/memory/memory",
+      "style": {
+        "navigationBarTitleText": "助记练习",
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/tutorial/tutorial",
+      "style": {
+        "navigationBarTitleText": "引导",
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/ocr/ocr",
+      "style": {
+        "navigationBarTitleText": "拍照识字"
+      }
+    },
+    {
+      "path": "pages/family/family",
+      "style": {
+        "navigationBarTitleText": "家人绑定"
+      }
+    },
+    {
+      "path": "pages/settings/settings",
+      "style": {
+        "navigationBarTitleText": "设置"
+      }
+    }
+  ],
+  "subPackages": [
+    {
+      "root": "pages-sub/audio",
+      "pages": [
+        {
+          "path": "placeholder",
+          "style": {
+            "navigationBarTitleText": "音频资源"
+          }
+        }
+      ]
+    }
+  ],
+  "preloadRule": {
+    "pages/learn/learn": {
+      "network": "all",
+      "packages": ["pages-sub/audio"]
+    }
+  },
+  "globalStyle": {
+    "navigationBarTextStyle": "white",
+    "navigationBarTitleText": "识字学堂",
+    "navigationBarBackgroundColor": "#FF6B35",
+    "backgroundColor": "#F5F5F5"
+  },
+  "tabBar": {
+    "color": "#999999",
+    "selectedColor": "#FF6B35",
+    "borderStyle": "black",
+    "backgroundColor": "#ffffff",
+    "list": [
+      {
+        "pagePath": "pages/index/index",
+        "text": "首页",
+        "iconPath": "static/tab/home.png",
+        "selectedIconPath": "static/tab/home-active.png"
+      },
+      {
+        "pagePath": "pages/review/review",
+        "text": "复习",
+        "iconPath": "static/tab/review.png",
+        "selectedIconPath": "static/tab/review-active.png"
+      },
+      {
+        "pagePath": "pages/profile/profile",
+        "text": "我的",
+        "iconPath": "static/tab/profile.png",
+        "selectedIconPath": "static/tab/profile-active.png"
+      }
+    ]
+  }
+}

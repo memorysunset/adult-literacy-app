@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>识字学堂 - 录音工具</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+      background: #f5f5f5;
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    h1 {
+      text-align: center;
+      color: #FF6B35;
+      margin-bottom: 30px;
+      font-size: 28px;
+    }
+
+    /* 语言选择 */
+    .lang-selector {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .lang-btn {
+      flex: 1;
+      padding: 15px;
+      border: 2px solid #ddd;
+      border-radius: 12px;
+      background: white;
+      font-size: 18px;
+      cursor: pointer;
+      transition: all 0.3s;
+      text-align: center;
+    }
+
+    .lang-btn.active {
+      border-color: #FF6B35;
+      background: #FFF5F0;
+      color: #FF6B35;
+      font-weight: bold;
+    }
+
+    /* 进度条 */
+    .progress-bar {
+      background: #e0e0e0;
+      border-radius: 10px;
+      height: 20px;
+      margin-bottom: 20px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      background: linear-gradient(90deg, #FF6B35, #FF8F65);
+      height: 100%;
+      transition: width 0.3s;
+      border-radius: 10px;
+    }
+
+    .progress-text {
+      text-align: center;
+      color: #666;
+      margin-bottom: 20px;
+      font-size: 14px;
+    }
+
+    /* 录音卡片 */
+    .record-card {
+      background: white;
+      border-radius: 20px;
+      padding: 40px;
+      text-align: center;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+      margin-bottom: 20px;
+    }
+
+    .char-display {
+      font-size: 120px;
+      font-weight: bold;
+      color: #333;
+      line-height: 1.2;
+      margin-bottom: 10px;
+    }
+
+    .pinyin-display {
+      font-size: 32px;
+      color: #FF6B35;
+      margin-bottom: 10px;
+    }
+
+    .meaning-display {
+      font-size: 18px;
+      color: #666;
+      margin-bottom: 30px;
+    }
+
+    /* 录音按钮 */
+    .record-btn {
+      width: 100px;
+      height: 100px;
+      border-radius: 50%;
+      border: none;
+      background: #FF6B35;
+      color: white;
+      font-size: 40px;
+      cursor: pointer;
+      transition: all 0.3s;
+      box-shadow: 0 4px 15px rgba(255, 107, 53, 0.4);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .record-btn:hover {
+      transform: scale(1.05);
+    }
+
+    .record-btn.recording {
+      background: #FF4444;
+      animation: pulse 1s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+    }
+
+    .record-status {
+      margin-top: 15px;
+      color: #999;
+      font-size: 16px;
+    }
+
+    /* 播放和重录 */
+    .action-buttons {
+      display: flex;
+      gap: 15px;
+      justify-content: center;
+      margin-top: 20px;
+    }
+
+    .action-btn {
+      padding: 12px 30px;
+      border: 2px solid #ddd;
+      border-radius: 25px;
+      background: white;
+      font-size: 16px;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .action-btn:hover {
+      border-color: #FF6B35;
+      color: #FF6B35;
+    }
+
+    .action-btn.primary {
+      background: #FF6B35;
+      border-color: #FF6B35;
+      color: white;
+    }
+
+    .action-btn.primary:hover {
+      background: #FF8F65;
+    }
+
+    /* 导航按钮 */
+    .nav-buttons {
+      display: flex;
+      gap: 15px;
+      margin-top: 20px;
+    }
+
+    .nav-btn {
+      flex: 1;
+      padding: 15px;
+      border: none;
+      border-radius: 12px;
+      font-size: 18px;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .nav-btn.prev {
+      background: #e0e0e0;
+      color: #666;
+    }
+
+    .nav-btn.next {
+      background: #FF6B35;
+      color: white;
+    }
+
+    .nav-btn:hover {
+      opacity: 0.9;
+    }
+
+    .nav-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    /* 已录音标记 */
+    .recorded-mark {
+      display: inline-block;
+      background: #4CAF50;
+      color: white;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 14px;
+      margin-top: 10px;
+    }
+
+    /* 下载按钮 */
+    .download-section {
+      text-align: center;
+      margin-top: 30px;
+      padding: 20px;
+      background: white;
+      border-radius: 12px;
+    }
+
+    .download-btn {
+      padding: 15px 40px;
+      background: #4CAF50;
+      color: white;
+      border: none;
+      border-radius: 25px;
+      font-size: 18px;
+      cursor: pointer;
+      margin: 5px;
+    }
+
+    .download-btn:hover {
+      opacity: 0.9;
+    }
+
+    /* 录音列表 */
+    .recordings-list {
+      margin-top: 20px;
+      background: white;
+      border-radius: 12px;
+      padding: 20px;
+    }
+
+    .recordings-title {
+      font-size: 18px;
+      font-weight: bold;
+      margin-bottom: 15px;
+      color: #333;
+    }
+
+    .recording-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px;
+      border-bottom: 1px solid #f0f0f0;
+    }
+
+    .recording-item:last-child {
+      border-bottom: none;
+    }
+
+    .recording-char {
+      font-size: 24px;
+      font-weight: bold;
+      width: 50px;
+    }
+
+    .recording-controls {
+      display: flex;
+      gap: 10px;
+    }
+
+    .small-btn {
+      padding: 6px 12px;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      background: white;
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    .small-btn:hover {
+      border-color: #FF6B35;
+      color: #FF6B35;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>📚 识字学堂录音工具</h1>
+
+    <!-- 语言选择 -->
+    <div class="lang-selector">
+      <button class="lang-btn active" data-lang="mandarin">🎙️ 普通话</button>
+      <button class="lang-btn" data-lang="cantonese">🎙️ 粤语</button>
+    </div>
+
+    <!-- 进度 -->
+    <div class="progress-bar">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+    <div class="progress-text" id="progressText">0 / 216</div>
+
+    <!-- 录音卡片 -->
+    <div class="record-card">
+      <div class="char-display" id="charDisplay">病</div>
+      <div class="pinyin-display" id="pinyinDisplay">bìng</div>
+      <div class="meaning-display" id="meaningDisplay">生病，身体不舒服</div>
+
+      <button class="record-btn" id="recordBtn">🎙️</button>
+      <div class="record-status" id="recordStatus">点击开始录音</div>
+
+      <div class="action-buttons">
+        <button class="action-btn" id="playBtn" disabled>▶️ 播放</button>
+        <button class="action-btn" id="reRecordBtn" disabled>🔄 重录</button>
+      </div>
+
+      <div id="recordedMark" style="display:none">
+        <span class="recorded-mark">✓ 已录音</span>
+      </div>
+    </div>
+
+    <!-- 导航 -->
+    <div class="nav-buttons">
+      <button class="nav-btn prev" id="prevBtn">← 上一个</button>
+      <button class="nav-btn next" id="nextBtn">下一个 →</button>
+    </div>
+
+    <!-- 已录音列表 -->
+    <div class="recordings-list">
+      <div class="recordings-title">已录音 (<span id="recordedCount">0</span> 个)</div>
+      <div id="recordingsList"></div>
+    </div>
+
+    <!-- 下载 -->
+    <div class="download-section">
+      <button class="download-btn" id="downloadAllBtn">📦 下载全部录音</button>
+      <button class="download-btn" id="downloadCurrentBtn">💾 下载当前录音</button>
+    </div>
+  </div>
+
+  <script>
+    // 字库数据（简化版，包含所有216字）
+    const charLibrary = [
+      { id: 'c001', char: '病', pinyin: 'bìng', meaning: '生病，身体不舒服' },
+      { id: 'c002', char: '医', pinyin: 'yī', meaning: '医生，治病' },
+      { id: 'c003', char: '院', pinyin: 'yuàn', meaning: '院子，机构' },
+      { id: 'c004', char: '药', pinyin: 'yào', meaning: '治病的东西' },
+      { id: 'c005', char: '痛', pinyin: 'tòng', meaning: '身体难受' },
+      { id: 'c006', char: '挂号', pinyin: 'guà hào', meaning: '去医院先挂号' },
+      { id: 'c007', char: '门诊', pinyin: 'mén zhěn', meaning: '看普通病的地方' },
+      { id: 'c008', char: '住院', pinyin: 'zhù yuàn', meaning: '住在医院治病' },
+      { id: 'c009', char: '手术', pinyin: 'shǒu shù', meaning: '医生开刀治病' },
+      { id: 'c010', char: '检查', pinyin: 'jiǎn chá', meaning: '查看身体情况' },
+      { id: 'c011', char: '化验', pinyin: 'huà yàn', meaning: '验血、验尿等' },
+      { id: 'c012', char: '血压', pinyin: 'xuè yā', meaning: '血液的压力' },
+      { id: 'c013', char: '体温', pinyin: 'tǐ wēn', meaning: '身体的温度' },
+      { id: 'c014', char: '心', pinyin: 'xīn', meaning: '心脏' },
+      { id: 'c015', char: '肺', pinyin: 'fèi', meaning: '呼吸的器官' },
+      { id: 'c016', char: '胃', pinyin: 'wèi', meaning: '消化食物的器官' },
+      { id: 'c017', char: '片', pinyin: 'piàn', meaning: '药片' },
+      { id: 'c018', char: '针', pinyin: 'zhēn', meaning: '打针用的' },
+      { id: 'c019', char: '处方', pinyin: 'chǔ fāng', meaning: '医生开的药方' },
+      { id: 'c020', char: '医保', pinyin: 'yī bǎo', meaning: '医疗保险' },
+      { id: 'c021', char: '急诊', pinyin: 'jí zhěn', meaning: '紧急看病' },
+      { id: 'c022', char: '护士', pinyin: 'hù shi', meaning: '医院里照顾病人的人' },
+      { id: 'c023', char: '挂号单', pinyin: 'guà hào dān', meaning: '挂号后拿到的单子' },
+      { id: 'c024', char: '药房', pinyin: 'yào fáng', meaning: '拿药的地方' },
+      { id: 'c025', char: '输液', pinyin: 'shū yè', meaning: '打吊瓶' },
+      { id: 'c026', char: '拍片', pinyin: 'pāi piàn', meaning: '拍X光照片' },
+      { id: 'c027', char: '化验单', pinyin: 'huà yàn dān', meaning: '化验结果的单子' },
+      { id: 'c028', char: '车', pinyin: 'chē', meaning: '交通工具' },
+      { id: 'c029', char: '站', pinyin: 'zhàn', meaning: '停车的地方' },
+      { id: 'c030', char: '路', pinyin: 'lù', meaning: '走的道' },
+      { id: 'c031', char: '红', pinyin: 'hóng', meaning: '红色' },
+      { id: 'c032', char: '绿', pinyin: 'lǜ', meaning: '绿色' },
+      { id: 'c033', char: '灯', pinyin: 'dēng', meaning: '照明的东西' },
+      { id: 'c034', char: '左', pinyin: 'zuǒ', meaning: '左边' },
+      { id: 'c035', char: '右', pinyin: 'yòu', meaning: '右边' },
+      { id: 'c036', char: '转', pinyin: 'zhuǎn', meaning: '拐弯' },
+      { id: 'c037', char: '直行', pinyin: 'zhí xíng', meaning: '一直往前走' },
+      { id: 'c038', char: '地铁', pinyin: 'dì tiě', meaning: '地下跑的火车' },
+      { id: 'c039', char: '公交', pinyin: 'gōng jiāo', meaning: '公共汽车' },
+      { id: 'c040', char: '出租车', pinyin: 'chū zū chē', meaning: '打的车' },
+      { id: 'c041', char: '火车', pinyin: 'huǒ chē', meaning: '在铁轨上跑的车' },
+      { id: 'c042', char: '飞机', pinyin: 'fēi jī', meaning: '在天上飞的' },
+      { id: 'c043', char: '票', pinyin: 'piào', meaning: '坐车要买的' },
+      { id: 'c044', char: '座位', pinyin: 'zuò wèi', meaning: '坐的地方' },
+      { id: 'c045', char: '下车', pinyin: 'xià chē', meaning: '从车上下来' },
+      { id: 'c046', char: '上车', pinyin: 'shàng chē', meaning: '到车上去' },
+      { id: 'c047', char: '换乘', pinyin: 'huàn chéng', meaning: '换另一辆车' },
+      { id: 'c048', char: '出口', pinyin: 'chū kǒu', meaning: '出去的地方' },
+      { id: 'c049', char: '入口', pinyin: 'rù kǒu', meaning: '进去的地方' },
+      { id: 'c050', char: '高速', pinyin: 'gāo sù', meaning: '高速公路' },
+      { id: 'c051', char: '服务区', pinyin: 'fú wù qū', meaning: '高速上休息的地方' },
+      { id: 'c052', char: '加油', pinyin: 'jiā yóu', meaning: '给车加汽油' },
+      { id: 'c053', char: '停车场', pinyin: 'tíng chē chǎng', meaning: '停车的地方' },
+      { id: 'c054', char: '机场', pinyin: 'jī chǎng', meaning: '坐飞机的地方' },
+      { id: 'c055', char: '买', pinyin: 'mǎi', meaning: '花钱得到东西' },
+      { id: 'c056', char: '卖', pinyin: 'mài', meaning: '把东西给别人，收钱' },
+      { id: 'c057', char: '钱', pinyin: 'qián', meaning: '用来买东西的' },
+      { id: 'c058', char: '元', pinyin: 'yuán', meaning: '钱的单位' },
+      { id: 'c059', char: '角', pinyin: 'jiǎo', meaning: '钱的单位（毛）' },
+      { id: 'c060', char: '分', pinyin: 'fēn', meaning: '钱的最小单位' },
+      { id: 'c061', char: '斤', pinyin: 'jīn', meaning: '重量单位' },
+      { id: 'c062', char: '两', pinyin: 'liǎng', meaning: '半斤' },
+      { id: 'c063', char: '米', pinyin: 'mǐ', meaning: '大米，吃的粮食' },
+      { id: 'c064', char: '超市', pinyin: 'chāo shì', meaning: '大商店' },
+      { id: 'c065', char: '菜市场', pinyin: 'cài shì chǎng', meaning: '买菜的地方' },
+      { id: 'c066', char: '苹果', pinyin: 'píng guǒ', meaning: '一种水果' },
+      { id: 'c067', char: '白菜', pinyin: 'bái cài', meaning: '一种蔬菜' },
+      { id: 'c068', char: '土豆', pinyin: 'tǔ dòu', meaning: '一种蔬菜' },
+      { id: 'c069', char: '猪肉', pinyin: 'zhū ròu', meaning: '猪的肉' },
+      { id: 'c070', char: '鸡蛋', pinyin: 'jī dàn', meaning: '鸡下的蛋' },
+      { id: 'c071', char: '酱油', pinyin: 'jiàng yóu', meaning: '调味品' },
+      { id: 'c072', char: '醋', pinyin: 'cù', meaning: '酸的调味品' },
+      { id: 'c073', char: '盐', pinyin: 'yán', meaning: '咸的调味品' },
+      { id: 'c074', char: '糖', pinyin: 'táng', meaning: '甜的东西' },
+      { id: 'c075', char: '付款', pinyin: 'fù kuǎn', meaning: '给钱' },
+      { id: 'c076', char: '找零', pinyin: 'zhǎo líng', meaning: '找回多给的钱' },
+      { id: 'c077', char: '收银', pinyin: 'shōu yín', meaning: '收钱的地方' },
+      { id: 'c078', char: '购物车', pinyin: 'gòu wù chē', meaning: '超市里装东西的车' },
+      { id: 'c079', char: '打折', pinyin: 'dǎ zhé', meaning: '降价，便宜卖' },
+      { id: 'c080', char: '称重', pinyin: 'chēng zhòng', meaning: '称一下有多重' },
+      { id: 'c081', char: '袋子', pinyin: 'dài zi', meaning: '装东西的' },
+      { id: 'c082', char: '通知', pinyin: 'tōng zhī', meaning: '告诉别人事情' },
+      { id: 'c083', char: '公告', pinyin: 'gōng gào', meaning: '公开告诉大家的事' },
+      { id: 'c084', char: '重要', pinyin: 'zhòng yào', meaning: '很要紧的' },
+      { id: 'c085', char: '紧急', pinyin: 'jǐn jí', meaning: '很着急的' },
+      { id: 'c086', char: '日期', pinyin: 'rì qī', meaning: '哪一天' },
+      { id: 'c087', char: '时间', pinyin: 'shí jiān', meaning: '几点几分' },
+      { id: 'c088', char: '地点', pinyin: 'dì diǎn', meaning: '在哪里' },
+      { id: 'c089', char: '姓名', pinyin: 'xìng míng', meaning: '叫什么名字' },
+      { id: 'c090', char: '签字', pinyin: 'qiān zì', meaning: '写上自己的名字' },
+      { id: 'c091', char: '内容', pinyin: 'nèi róng', meaning: '里面写的是什么' },
+      { id: 'c092', char: '考试', pinyin: 'kǎo shì', meaning: '测验会不会' },
+      { id: 'c093', char: '放假', pinyin: 'fàng jià', meaning: '不用上班/上学' },
+      { id: 'c094', char: '开会', pinyin: 'kāi huì', meaning: '大家在一起讨论' },
+      { id: 'c095', char: '缴费', pinyin: 'jiǎo fèi', meaning: '交钱' },
+      { id: 'c096', char: '物业', pinyin: 'wù yè', meaning: '管小区的' },
+      { id: 'c097', char: '水电', pinyin: 'shuǐ diàn', meaning: '水费和电费' },
+      { id: 'c098', char: '燃气', pinyin: 'rán qì', meaning: '做饭用的气' },
+      { id: 'c099', char: '房租', pinyin: 'fáng zū', meaning: '租房子的钱' },
+      { id: 'c100', char: '到期', pinyin: 'dào qī', meaning: '到了截止日期' },
+      { id: 'c101', char: '办理', pinyin: 'bàn lǐ', meaning: '去处理事情' },
+      { id: 'c102', char: '证件', pinyin: 'zhèng jiàn', meaning: '证明身份的东西' },
+      { id: 'c103', char: '材料', pinyin: 'cái liào', meaning: '需要准备的东西' },
+      { id: 'c104', char: '复印件', pinyin: 'fù yìn jiàn', meaning: '复印的文件' },
+      { id: 'c105', char: '照片', pinyin: 'zhào piàn', meaning: '拍的照片' },
+      { id: 'c106', char: '申请', pinyin: 'shēn qǐng', meaning: '请求批准' },
+      { id: 'c107', char: '批准', pinyin: 'pī zhǔn', meaning: '同意了' },
+      { id: 'c108', char: '生效', pinyin: 'shēng xiào', meaning: '开始有效' },
+      { id: 'c109', char: '电话', pinyin: 'diàn huà', meaning: '打电话用的' },
+      { id: 'c110', char: '短信', pinyin: 'duǎn xìn', meaning: '手机发的文字消息' },
+      { id: 'c111', char: '微信', pinyin: 'wēi xìn', meaning: '聊天的软件' },
+      { id: 'c112', char: '视频', pinyin: 'shì pín', meaning: '能看到人的通话' },
+      { id: 'c113', char: '拍照', pinyin: 'pāi zhào', meaning: '用手机照相' },
+      { id: 'c114', char: '发送', pinyin: 'fā sòng', meaning: '发出去' },
+      { id: 'c115', char: '接收', pinyin: 'jiē shōu', meaning: '收到' },
+      { id: 'c116', char: '删除', pinyin: 'shān chú', meaning: '去掉，不要了' },
+      { id: 'c117', char: '保存', pinyin: 'bǎo cún', meaning: '留起来' },
+      { id: 'c118', char: '联系人', pinyin: 'lián xì rén', meaning: '存的电话号码' },
+      { id: 'c119', char: '通话记录', pinyin: 'tōng huà jì lù', meaning: '打过的电话记录' },
+      { id: 'c120', char: '充电', pinyin: 'chōng diàn', meaning: '给手机补电' },
+      { id: 'c121', char: '密码', pinyin: 'mì mǎ', meaning: '解锁用的数字' },
+      { id: 'c122', char: '设置', pinyin: 'shè zhì', meaning: '调整选项' },
+      { id: 'c123', char: 'WiFi', pinyin: 'wai fai', meaning: '无线上网' },
+      { id: 'c124', char: '流量', pinyin: 'liú liàng', meaning: '手机上网用的' },
+      { id: 'c125', char: '下载', pinyin: 'xià zǎi', meaning: '从网上拿到手机里' },
+      { id: 'c126', char: '更新', pinyin: 'gēng xīn', meaning: '升级到新版本' },
+      { id: 'c127', char: '扫一扫', pinyin: 'sǎo yī sǎo', meaning: '扫二维码' },
+      { id: 'c128', char: '付款码', pinyin: 'fù kuǎn mǎ', meaning: '付款用的二维码' },
+      { id: 'c129', char: '位置', pinyin: 'wèi zhì', meaning: '在哪里' },
+      { id: 'c130', char: '地图', pinyin: 'dì tú', meaning: '看路用的' },
+      { id: 'c131', char: '导航', pinyin: 'dǎo háng', meaning: '告诉你怎么走' },
+      { id: 'c132', char: '打车', pinyin: 'dǎ chē', meaning: '叫出租车' },
+      { id: 'c133', char: '外卖', pinyin: 'wài mài', meaning: '送饭到家' },
+      { id: 'c134', char: '快递', pinyin: 'kuài dì', meaning: '寄东西' },
+      { id: 'c135', char: '签收', pinyin: 'qiān shōu', meaning: '收到东西签字' },
+      { id: 'c136', char: '东', pinyin: 'dōng', meaning: '太阳出来的方向' },
+      { id: 'c137', char: '南', pinyin: 'nán', meaning: '右边是南' },
+      { id: 'c138', char: '西', pinyin: 'xī', meaning: '太阳落下的方向' },
+      { id: 'c139', char: '北', pinyin: 'běi', meaning: '上面是北' },
+      { id: 'c140', char: '前进', pinyin: 'qián jìn', meaning: '往前走' },
+      { id: 'c141', char: '禁止', pinyin: 'jìn zhǐ', meaning: '不许，不可以' },
+      { id: 'c142', char: '危险', pinyin: 'wēi xiǎn', meaning: '不安全' },
+      { id: 'c143', char: '安全', pinyin: 'ān quán', meaning: '没有危险' },
+      { id: 'c144', char: '卫生间', pinyin: 'wèi shēng jiān', meaning: '上厕所的地方' },
+      { id: 'c145', char: '男', pinyin: 'nán', meaning: '男性' },
+      { id: 'c146', char: '女', pinyin: 'nǚ', meaning: '女性' },
+      { id: 'c147', char: '开水', pinyin: 'kāi shuǐ', meaning: '烧开的水' },
+      { id: 'c148', char: '电梯', pinyin: 'diàn tī', meaning: '上下楼的机器' },
+      { id: 'c149', char: '楼梯', pinyin: 'lóu tī', meaning: '上楼的台阶' },
+      { id: 'c150', char: '一楼', pinyin: 'yī lóu', meaning: '最下面那层' },
+      { id: 'c151', char: '二楼', pinyin: 'èr lóu', meaning: '上面一层' },
+      { id: 'c152', char: '消防', pinyin: 'xiāo fáng', meaning: '防火救火' },
+      { id: 'c153', char: '灭火器', pinyin: 'miè huǒ qì', meaning: '灭火用的' },
+      { id: 'c154', char: '安全出口', pinyin: 'ān quán chū kǒu', meaning: '紧急逃生的门' },
+      { id: 'c155', char: '小心地滑', pinyin: 'xiǎo xīn dì huá', meaning: '地面滑，要当心' },
+      { id: 'c156', char: '请勿吸烟', pinyin: 'qǐng wù xī yān', meaning: '不能抽烟' },
+      { id: 'c157', char: '餐厅', pinyin: 'cān tīng', meaning: '吃饭的地方' },
+      { id: 'c158', char: '前台', pinyin: 'qián tái', meaning: '问事情的地方' },
+      { id: 'c159', char: '行李', pinyin: 'xíng li', meaning: '出门带的箱子' },
+      { id: 'c160', char: '寄存', pinyin: 'jì cún', meaning: '暂时存放' },
+      { id: 'c161', char: '洗手间', pinyin: 'xǐ shǒu jiān', meaning: '厕所的另一种说法' },
+      { id: 'c162', char: '收银台', pinyin: 'shōu yín tái', meaning: '付钱的地方' },
+      { id: 'c163', char: '爸', pinyin: 'bà', meaning: '父亲' },
+      { id: 'c164', char: '妈', pinyin: 'mā', meaning: '母亲' },
+      { id: 'c165', char: '儿', pinyin: 'ér', meaning: '儿子' },
+      { id: 'c166', char: '女', pinyin: 'nǚ', meaning: '女儿' },
+      { id: 'c167', char: '孙', pinyin: 'sūn', meaning: '儿子的儿子' },
+      { id: 'c168', char: '爷', pinyin: 'yé', meaning: '爸爸的爸爸' },
+      { id: 'c169', char: '奶', pinyin: 'nǎi', meaning: '爸爸的妈妈' },
+      { id: 'c170', char: '哥', pinyin: 'gē', meaning: '比自己大的男兄弟' },
+      { id: 'c171', char: '姐', pinyin: 'jiě', meaning: '比自己大的女兄弟' },
+      { id: 'c172', char: '弟', pinyin: 'dì', meaning: '比自己小的男兄弟' },
+      { id: 'c173', char: '妹', pinyin: 'mèi', meaning: '比自己小的女兄弟' },
+      { id: 'c174', char: '叔', pinyin: 'shū', meaning: '爸爸的弟弟' },
+      { id: 'c175', char: '婶', pinyin: 'shěn', meaning: '叔叔的妻子' },
+      { id: 'c176', char: '姑', pinyin: 'gū', meaning: '爸爸的姐妹' },
+      { id: 'c177', char: '舅', pinyin: 'jiù', meaning: '妈妈的兄弟' },
+      { id: 'c178', char: '姨', pinyin: 'yí', meaning: '妈妈的姐妹' },
+      { id: 'c179', char: '丈夫', pinyin: 'zhàng fu', meaning: '老公' },
+      { id: 'c180', char: '妻子', pinyin: 'qī zi', meaning: '老婆' },
+      { id: 'c181', char: '儿子', pinyin: 'ér zi', meaning: '男的孩子' },
+      { id: 'c182', char: '女儿', pinyin: 'nǚ ér', meaning: '女的孩子' },
+      { id: 'c183', char: '孙子', pinyin: 'sūn zi', meaning: '儿子的儿子' },
+      { id: 'c184', char: '孙女', pinyin: 'sūn nǚ', meaning: '儿子的女儿' },
+      { id: 'c185', char: '外公', pinyin: 'wài gōng', meaning: '妈妈的爸爸' },
+      { id: 'c186', char: '外婆', pinyin: 'wài pó', meaning: '妈妈的妈妈' },
+      { id: 'c187', char: '侄子', pinyin: 'zhí zi', meaning: '兄弟的儿子' },
+      { id: 'c188', char: '外甥', pinyin: 'wài sheng', meaning: '姐妹的儿子' },
+      { id: 'c189', char: '亲家', pinyin: 'qìng jia', meaning: '儿女配偶的父母' },
+      { id: 'c190', char: '年', pinyin: 'nián', meaning: '时间单位' },
+      { id: 'c191', char: '月', pinyin: 'yuè', meaning: '时间单位' },
+      { id: 'c192', char: '日', pinyin: 'rì', meaning: '天' },
+      { id: 'c193', char: '时', pinyin: 'shí', meaning: '小时' },
+      { id: 'c194', char: '分', pinyin: 'fēn', meaning: '分钟' },
+      { id: 'c195', char: '秒', pinyin: 'miǎo', meaning: '很短的时间' },
+      { id: 'c196', char: '今天', pinyin: 'jīn tiān', meaning: '现在这一天' },
+      { id: 'c197', char: '明天', pinyin: 'míng tiān', meaning: '今天的下一天' },
+      { id: 'c198', char: '昨天', pinyin: 'zuó tiān', meaning: '今天的前一天' },
+      { id: 'c199', char: '上午', pinyin: 'shàng wǔ', meaning: '早上到中午' },
+      { id: 'c200', char: '下午', pinyin: 'xià wǔ', meaning: '中午到傍晚' },
+      { id: 'c201', char: '中午', pinyin: 'zhōng wǔ', meaning: '12点左右' },
+      { id: 'c202', char: '晚上', pinyin: 'wǎn shang', meaning: '天黑以后' },
+      { id: 'c203', char: '早上', pinyin: 'zǎo shang', meaning: '天亮的时候' },
+      { id: 'c204', char: '星期', pinyin: 'xīng qī', meaning: '一周七天' },
+      { id: 'c205', char: '周', pinyin: 'zhōu', meaning: '一个星期' },
+      { id: 'c206', char: '一', pinyin: 'yī', meaning: '数字1' },
+      { id: 'c207', char: '二', pinyin: 'èr', meaning: '数字2' },
+      { id: 'c208', char: '三', pinyin: 'sān', meaning: '数字3' },
+      { id: 'c209', char: '四', pinyin: 'sì', meaning: '数字4' },
+      { id: 'c210', char: '五', pinyin: 'wǔ', meaning: '数字5' },
+      { id: 'c211', char: '六', pinyin: 'liù', meaning: '数字6' },
+      { id: 'c212', char: '日', pinyin: 'rì', meaning: '星期天' },
+      { id: 'c213', char: '春', pinyin: 'chūn', meaning: '春天' },
+      { id: 'c214', char: '夏', pinyin: 'xià', meaning: '夏天' },
+      { id: 'c215', char: '秋', pinyin: 'qiū', meaning: '秋天' },
+      { id: 'c216', char: '冬', pinyin: 'dōng', meaning: '冬天' }
+    ];
+
+    // 状态
+    let currentIndex = 0;
+    let currentLang = 'mandarin';
+    let isRecording = false;
+    let mediaRecorder = null;
+    let audioChunks = [];
+    let recordings = {}; // { 'c001_mandarin': Blob, 'c001_cantonese': Blob }
+
+    // DOM元素
+    const charDisplay = document.getElementById('charDisplay');
+    const pinyinDisplay = document.getElementById('pinyinDisplay');
+    const meaningDisplay = document.getElementById('meaningDisplay');
+    const recordBtn = document.getElementById('recordBtn');
+    const recordStatus = document.getElementById('recordStatus');
+    const playBtn = document.getElementById('playBtn');
+    const reRecordBtn = document.getElementById('reRecordBtn');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const progressFill = document.getElementById('progressFill');
+    const progressText = document.getElementById('progressText');
+    const recordedMark = document.getElementById('recordedMark');
+    const recordedCount = document.getElementById('recordedCount');
+    const recordingsList = document.getElementById('recordingsList');
+
+    // 初始化
+    function init() {
+      updateDisplay();
+      updateProgress();
+      updateRecordingsList();
+
+      // 语言切换
+      document.querySelectorAll('.lang-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          currentLang = btn.dataset.lang;
+          updateDisplay();
+        });
+      });
+
+      // 录音按钮
+      recordBtn.addEventListener('click', toggleRecording);
+
+      // 播放按钮
+      playBtn.addEventListener('click', playRecording);
+
+      // 重录按钮
+      reRecordBtn.addEventListener('click', () => {
+        const key = getRecordingKey();
+        delete recordings[key];
+        updateDisplay();
+        updateProgress();
+        updateRecordingsList();
+      });
+
+      // 导航按钮
+      prevBtn.addEventListener('click', () => {
+        if (currentIndex > 0) {
+          currentIndex--;
+          updateDisplay();
+        }
+      });
+
+      nextBtn.addEventListener('click', () => {
+        if (currentIndex < charLibrary.length - 1) {
+          currentIndex++;
+          updateDisplay();
+        }
+      });
+
+      // 下载按钮
+      document.getElementById('downloadCurrentBtn').addEventListener('click', downloadCurrent);
+      document.getElementById('downloadAllBtn').addEventListener('click', downloadAll);
+    }
+
+    // 获取录音key
+    function getRecordingKey() {
+      return `${charLibrary[currentIndex].id}_${currentLang}`;
+    }
+
+    // 更新显示
+    function updateDisplay() {
+      const char = charLibrary[currentIndex];
+      charDisplay.textContent = char.char;
+      pinyinDisplay.textContent = char.pinyin;
+      meaningDisplay.textContent = char.meaning;
+
+      const key = getRecordingKey();
+      const hasRecording = recordings[key] !== undefined;
+
+      recordBtn.disabled = false;
+      playBtn.disabled = !hasRecording;
+      reRecordBtn.disabled = !hasRecording;
+      recordedMark.style.display = hasRecording ? 'block' : 'none';
+      recordStatus.textContent = hasRecording ? '已录音，可点击重录' : '点击开始录音';
+      recordBtn.classList.remove('recording');
+
+      prevBtn.disabled = currentIndex === 0;
+      nextBtn.disabled = currentIndex === charLibrary.length - 1;
+    }
+
+    // 更新进度
+    function updateProgress() {
+      const total = charLibrary.length * 2; // 两种语言
+      const recorded = Object.keys(recordings).length;
+      const percent = (recorded / total) * 100;
+
+      progressFill.style.width = percent + '%';
+      progressText.textContent = `${recorded} / ${total} (普通话 + 粤语)`;
+      recordedCount.textContent = recorded;
+    }
+
+    // 更新已录音列表
+    function updateRecordingsList() {
+      const keys = Object.keys(recordings);
+      if (keys.length === 0) {
+        recordingsList.innerHTML = '<div style="color:#999;text-align:center;padding:20px;">暂无录音</div>';
+        return;
+      }
+
+      let html = '';
+      keys.forEach(key => {
+        const [id, lang] = key.split('_');
+        const char = charLibrary.find(c => c.id === id);
+        if (char) {
+          html += `
+            <div class="recording-item">
+              <span class="recording-char">${char.char}</span>
+              <span>${lang === 'mandarin' ? '普通话' : '粤语'}</span>
+              <div class="recording-controls">
+                <button class="small-btn" onclick="playRecordingByKey('${key}')">▶️</button>
+                <button class="small-btn" onclick="downloadByKey('${key}', '${char.char}_${lang}')">💾</button>
+              </div>
+            </div>
+          `;
+        }
+      });
+      recordingsList.innerHTML = html;
+    }
+
+    // 切换录音
+    async function toggleRecording() {
+      if (isRecording) {
+        stopRecording();
+      } else {
+        await startRecording();
+      }
+    }
+
+    // 开始录音
+    async function startRecording() {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        mediaRecorder = new MediaRecorder(stream);
+        audioChunks = [];
+
+        mediaRecorder.ondataavailable = (event) => {
+          audioChunks.push(event.data);
+        };
+
+        mediaRecorder.onstop = () => {
+          const audioBlob = new Blob(audioChunks, { type: 'audio/mp3' });
+          const key = getRecordingKey();
+          recordings[key] = audioBlob;
+
+          stream.getTracks().forEach(track => track.stop());
+
+          updateDisplay();
+          updateProgress();
+          updateRecordingsList();
+        };
+
+        mediaRecorder.start();
+        isRecording = true;
+        recordBtn.classList.add('recording');
+        recordStatus.textContent = '录音中...点击停止';
+      } catch (err) {
+        alert('无法访问麦克风，请确保已授权麦克风权限');
+        console.error('录音错误:', err);
+      }
+    }
+
+    // 停止录音
+    function stopRecording() {
+      if (mediaRecorder && isRecording) {
+        mediaRecorder.stop();
+        isRecording = false;
+        recordBtn.classList.remove('recording');
+        recordStatus.textContent = '录音完成！';
+      }
+    }
+
+    // 播放录音
+    function playRecording() {
+      const key = getRecordingKey();
+      playRecordingByKey(key);
+    }
+
+    // 按key播放
+    function playRecordingByKey(key) {
+      if (recordings[key]) {
+        const audio = new Audio(URL.createObjectURL(recordings[key]));
+        audio.play();
+      }
+    }
+
+    // 下载当前录音
+    function downloadCurrent() {
+      const key = getRecordingKey();
+      const char = charLibrary[currentIndex];
+      downloadByKey(key, `${char.char}_${currentLang}`);
+    }
+
+    // 按key下载
+    function downloadByKey(key, filename) {
+      if (recordings[key]) {
+        const url = URL.createObjectURL(recordings[key]);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `${filename}.mp3`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }
+    }
+
+    // 下载全部
+    async function downloadAll() {
+      const keys = Object.keys(recordings);
+      if (keys.length === 0) {
+        alert('暂无录音');
+        return;
+      }
+
+      // 逐个下载
+      for (const key of keys) {
+        const [id, lang] = key.split('_');
+        const char = charLibrary.find(c => c.id === id);
+        if (char) {
+          downloadByKey(key, `${id}_${lang}`);
+          await new Promise(resolve => setTimeout(resolve, 500)); // 延迟避免浏览器阻止
+        }
+      }
+    }
+
+    // 启动
+    init();
+  </script>
+</body>
+</html>
