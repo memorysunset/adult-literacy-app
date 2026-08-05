@@ -24,6 +24,7 @@
     "@dcloudio/uni-mp-weixin": "3.0.0-alpha-5020220260725001",
     "@dcloudio/vite-plugin-uni": "3.0.0-alpha-5020220260725001",
     "adm-zip": "^0.6.0",
+    "sharp": "^0.35.3",
     "vite": "^5.2.0",
     "xlsx": "^0.18.5"
   }
