@@ -19,6 +19,14 @@
         </view>
       </view>
 
+      <view class="mode-card" @click="startMode('image')">
+        <view class="mode-icon">🖼️</view>
+        <view class="mode-info">
+          <view class="mode-name">看图选字</view>
+          <view class="mode-desc">看助记图，选出对应的字</view>
+        </view>
+      </view>
+
       <view class="mode-card" @click="startMode('match')">
         <view class="mode-icon">🔗</view>
         <view class="mode-info">
@@ -28,7 +36,7 @@
       </view>
 
       <view class="mode-card" @click="startMode('scene')">
-        <view class="mode-icon">🖼️</view>
+        <view class="mode-icon">🏘️</view>
         <view class="mode-info">
           <view class="mode-name">场景回忆</view>
           <view class="mode-desc">看场景，回忆学过的字</view>
@@ -62,6 +70,45 @@
             @click="selectOption(i)"
           >
             <text class="option-char">{{ option.char }}</text>
+          </view>
+        </view>
+      </view>
+
+      <view v-if="showResult" class="result-actions">
+        <view class="btn-large btn-primary" @click="nextQuestion">下一题</view>
+      </view>
+    </view>
+
+    <!-- 看图选字 -->
+    <view v-else-if="step === 'image'" class="practice-section">
+      <view class="progress-bar">
+        <view class="progress-fill" :style="{ width: progressPercent + '%' }"></view>
+      </view>
+      <view class="progress-text">{{ currentIndex + 1 }} / {{ practiceList.length }}</view>
+
+      <view class="practice-card card">
+        <view class="question-hint">看图，选出对应的字</view>
+        <image
+          class="question-image"
+          :src="currentMnemonicImage"
+          mode="aspectFit"
+          @error="onImageLoadError"
+        />
+
+        <view class="options-grid">
+          <view
+            v-for="(option, i) in currentOptions"
+            :key="i"
+            class="option-item"
+            :class="{
+              selected: selectedOption === i,
+              correct: showResult && i === correctIndex,
+              wrong: showResult && selectedOption === i && i !== correctIndex
+            }"
+            @click="selectOption(i)"
+          >
+            <text class="option-char">{{ option.char }}</text>
+            <text class="option-pinyin">{{ option.pinyin }}</text>
           </view>
         </view>
       </view>
@@ -168,6 +215,7 @@ import { useStore } from 'vuex'
 import { getCharById, getAllChars } from '../../data/chars.js'
 import { getSceneById } from '../../data/scenes.js'
 import { playCharAudio, getAudioLang } from '../../utils/audio.js'
+import { getMnemonicImage } from '../../utils/image.js'
 
 const store = useStore()
 const statusBarHeight = ref(44)
@@ -204,6 +252,15 @@ const currentQuestion = computed(() => {
   if (currentIndex.value >= practiceList.value.length) return null
   return practiceList.value[currentIndex.value]
 })
+
+const currentMnemonicImage = computed(() => {
+  if (!currentQuestion.value) return ''
+  return getMnemonicImage(currentQuestion.value.id)
+})
+
+function onImageLoadError() {
+  console.log('助记图加载失败:', currentQuestion.value?.id)
+}
 
 function goBack() {
   uni.navigateBack()
@@ -412,6 +469,20 @@ onMounted(() => {
   margin-bottom: 20rpx;
 }
 
+.question-hint {
+  font-size: 30rpx;
+  color: #666;
+  margin-bottom: 20rpx;
+}
+
+.question-image {
+  width: 320rpx;
+  height: 320rpx;
+  margin: 0 auto 30rpx;
+  border-radius: 16rpx;
+  background: #F8F8F8;
+}
+
 .scene-hint {
   font-size: 28rpx;
   color: #666;
@@ -436,9 +507,13 @@ onMounted(() => {
   background: #F8F8F8;
   border: 3rpx solid #E0E0E0;
   border-radius: 16rpx;
-  padding: 30rpx;
+  padding: 24rpx 30rpx;
   text-align: center;
   transition: all 0.3s;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4rpx;
 }
 
 .option-item-text {
@@ -453,6 +528,12 @@ onMounted(() => {
   font-size: 48rpx;
   font-weight: 600;
   color: #333;
+}
+
+.option-pinyin {
+  font-size: 22rpx;
+  color: #999;
+  margin-top: 4rpx;
 }
 
 .option-item.selected,

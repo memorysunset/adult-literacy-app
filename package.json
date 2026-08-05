@@ -3,10 +3,11 @@
   "version": "1.0.0",
   "description": "成人识字学堂 - 微信小程序",
   "scripts": {
-    "dev:mp-weixin": "uni -p mp-weixin && node scripts/copy-audio.js",
-    "build:mp-weixin": "uni build -p mp-weixin && node scripts/copy-audio.js",
+    "dev:mp-weixin": "uni -p mp-weixin && node scripts/copy-assets.js",
+    "build:mp-weixin": "uni build -p mp-weixin && node scripts/copy-assets.js",
     "generate-icons": "node scripts/generate-icons.js",
-    "copy-audio": "node scripts/copy-audio.js"
+    "copy-assets": "node scripts/copy-assets.js",
+    "import-mnemonic": "node scripts/import-mnemonic.js"
   },
   "dependencies": {
     "vuex": "^4.1.0"
@@ -22,6 +23,8 @@
     "@dcloudio/uni-mp-toutiao": "3.0.0-alpha-5020220260725001",
     "@dcloudio/uni-mp-weixin": "3.0.0-alpha-5020220260725001",
     "@dcloudio/vite-plugin-uni": "3.0.0-alpha-5020220260725001",
-    "vite": "^5.2.0"
+    "adm-zip": "^0.6.0",
+    "vite": "^5.2.0",
+    "xlsx": "^0.18.5"
   }
 }

@@ -81,12 +81,27 @@
           }
         }
       ]
+    },
+    {
+      "root": "pages-sub/images",
+      "pages": [
+        {
+          "path": "pages/placeholder/placeholder",
+          "style": {
+            "navigationBarTitleText": "图片资源"
+          }
+        }
+      ]
     }
   ],
   "preloadRule": {
     "pages/learn/learn": {
       "network": "all",
-      "packages": ["pages-sub/audio"]
+      "packages": ["pages-sub/audio", "pages-sub/images"]
+    },
+    "pages/memory/memory": {
+      "network": "all",
+      "packages": ["pages-sub/images"]
     }
   },
   "globalStyle": {

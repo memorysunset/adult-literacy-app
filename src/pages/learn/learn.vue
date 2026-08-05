@@ -17,6 +17,24 @@
       <!-- 拼音 -->
       <view class="pinyin">{{ charData?.pinyin }}</view>
 
+      <!-- 助记图片 -->
+      <view class="mnemonic-section">
+        <image
+          v-if="showMnemonic"
+          class="mnemonic-image"
+          :src="mnemonicImageSrc"
+          mode="aspectFit"
+          @error="onImageError"
+        />
+        <view v-else class="mnemonic-placeholder">
+          <text class="mnemonic-hint">💡 助记图</text>
+          <text class="mnemonic-tip">图形帮助记忆</text>
+        </view>
+        <view class="mnemonic-toggle" @click="toggleMnemonic">
+          {{ showMnemonic ? '🙈 隐藏助记图' : '👁️ 显示助记图' }}
+        </view>
+      </view>
+
       <!-- 释义 -->
       <view class="meaning">{{ charData?.meaning }}</view>
 
@@ -64,11 +82,12 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { useStore } from 'vuex'
 import { getCharById, getCharsByScene } from '../../data/chars.js'
 import { getSceneById } from '../../data/scenes.js'
 import { playCharAudio, getAudioLang, setAudioLang } from '../../utils/audio.js'
+import { getMnemonicImage } from '../../utils/image.js'
 import AudioBtn from '../../components/audio-btn/audio-btn.vue'
 
 const store = useStore()
@@ -78,6 +97,25 @@ const sceneName = ref('')
 const sceneId = ref('')
 const charId = ref('')
 const currentLang = ref(getAudioLang())
+const showMnemonic = ref(false)
+const mnemonicImageError = ref(false)
+
+const mnemonicImageSrc = computed(() => {
+  if (!charData.value) return ''
+  return getMnemonicImage(charData.value.id)
+})
+
+function toggleMnemonic() {
+  showMnemonic.value = !showMnemonic.value
+  if (showMnemonic.value) {
+    mnemonicImageError.value = false
+  }
+}
+
+function onImageError() {
+  mnemonicImageError.value = true
+  showMnemonic.value = false
+}
 
 function switchLang(lang) {
   currentLang.value = lang
@@ -220,6 +258,50 @@ onMounted(() => {
   padding: 12rpx 24rpx;
   border-radius: 100rpx;
   font-size: 28rpx;
+}
+
+.mnemonic-section {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: 30rpx;
+}
+
+.mnemonic-image {
+  width: 400rpx;
+  height: 400rpx;
+  border-radius: 16rpx;
+  background: #F8F8F8;
+}
+
+.mnemonic-placeholder {
+  width: 400rpx;
+  height: 240rpx;
+  border: 3rpx dashed #DDDDDD;
+  border-radius: 16rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12rpx;
+}
+
+.mnemonic-hint {
+  font-size: 40rpx;
+}
+
+.mnemonic-tip {
+  font-size: 24rpx;
+  color: #999;
+}
+
+.mnemonic-toggle {
+  margin-top: 16rpx;
+  font-size: 26rpx;
+  color: #FF6B35;
+  padding: 8rpx 20rpx;
+  background: #FFF5F0;
+  border-radius: 100rpx;
 }
 
 .lang-switch {
