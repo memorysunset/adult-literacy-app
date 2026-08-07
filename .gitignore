@@ -29,3 +29,6 @@ project.private.config.json
 # 临时文件
 *.tmp
 *.temp
+
+# 图片备份（不提交，避免仓库过大）
+src/pages-sub/images/static/mnemonic_backup/
